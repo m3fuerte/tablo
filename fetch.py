@@ -4,8 +4,10 @@ GROUP = "БОМ21НГД"
 URL = "https://dvgupstimetable.ru/api/schedule"
 END = {"08:05":"09:35","09:50":"11:20","11:35":"13:05","13:35":"15:05","15:15":"16:45","16:55":"18:25"}
 
-today = datetime.datetime.now()
-r = requests.post(URL, json={"group": GROUP, "date": today.strftime("%Y-%m-%d")},
+now = datetime.datetime.now()
+monday = now - datetime.timedelta(days=now.weekday())  # неделя всегда с понедельника
+
+r = requests.post(URL, json={"group": GROUP, "date": monday.strftime("%Y-%m-%d")},
                   headers={"User-Agent":"Mozilla/5.0","Content-Type":"application/json"}, timeout=30)
 r.raise_for_status()
 week = r.json().get("schedule", [])
@@ -22,7 +24,7 @@ for day in week:
     out.append(lessons)
 while len(out) < 7: out.append([])
 
-data = {"updated": today.strftime("%d.%m.%Y %H:%M"), "week": out[:7]}
+data = {"updated": now.strftime("%d.%m.%Y %H:%M"), "week": out[:7]}
 with open("data.js","w",encoding="utf-8") as f:
     f.write("window.SCHEDULE=" + json.dumps(data, ensure_ascii=False) + ";\n")
-print("OK, дней с парами:", sum(1 for d in out if d))
+print("OK, запрошен понедельник:", monday.strftime("%d.%m.%Y"), "| дней с парами:", sum(1 for d in out if d))
