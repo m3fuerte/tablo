@@ -1,0 +1,28 @@
+import requests, json, re, datetime
+
+GROUP = "БОМ21НГД"
+URL = "https://dvgupstimetable.ru/api/schedule"
+END = {"08:05":"09:35","09:50":"11:20","11:35":"13:05","13:35":"15:05","15:15":"16:45","16:55":"18:25"}
+
+today = datetime.datetime.now()
+r = requests.post(URL, json={"group": GROUP, "date": today.strftime("%Y-%m-%d")},
+                  headers={"User-Agent":"Mozilla/5.0","Content-Type":"application/json"}, timeout=30)
+r.raise_for_status()
+week = r.json().get("schedule", [])
+
+out = []
+for day in week:
+    lessons = []
+    for l in day:
+        t = l.get("number","")[:5]
+        m = re.match(r"^\((.+?)\)\s*(.*)$", l.get("name",""))
+        typ, subj = (m.group(1), m.group(2)) if m else ("Занятие", l.get("name",""))
+        lessons.append({"s":t, "e":END.get(t,t), "subj":subj, "type":typ,
+                        "teacher":l.get("teacher",""), "room":l.get("classroom","")})
+    out.append(lessons)
+while len(out) < 7: out.append([])
+
+data = {"updated": today.strftime("%d.%m.%Y %H:%M"), "week": out[:7]}
+with open("data.js","w",encoding="utf-8") as f:
+    f.write("window.SCHEDULE=" + json.dumps(data, ensure_ascii=False) + ";\n")
+print("OK, дней с парами:", sum(1 for d in out if d))
