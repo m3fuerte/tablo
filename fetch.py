@@ -28,3 +28,14 @@ data = {"updated": now.strftime("%d.%m.%Y %H:%M"), "week": out[:7]}
 with open("data.js","w",encoding="utf-8") as f:
     f.write("window.SCHEDULE=" + json.dumps(data, ensure_ascii=False) + ";\n")
 print("OK, запрошен понедельник:", monday.strftime("%d.%m.%Y"), "| дней с парами:", sum(1 for d in out if d))
+NAMES = ["ПН","ВТ","СР","ЧТ","ПТ","СБ","ВС"]
+ti = now.weekday()
+lines = ["БОМ21НГД · " + NAMES[ti] + " " + now.strftime("%d.%m")]
+day = out[ti] if ti < len(out) else []
+if not day:
+    lines.append("Сегодня пар нет")
+for l in day:
+    lines.append(l["s"] + "  " + l["subj"][:26] + "  " + l["room"])
+with open("widget.txt","w",encoding="utf-8") as f:
+    f.write("\n".join(lines))
+print("widget.txt готов")
