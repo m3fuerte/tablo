@@ -37,5 +37,8 @@ if not day:
 for l in day:
     lines.append(l["s"] + "  " + l["subj"][:26] + "  " + l["room"])
 with open("widget.txt","w",encoding="utf-8") as f:
-    f.write("<br>".join(lines))
+    f.write("\n".join(lines))
+for i in range(5):
+    with open("widget%d.txt" % i, "w", encoding="utf-8") as f:
+        f.write(lines[i] if i < len(lines) else "")
 print("widget.txt готов")
