@@ -35,7 +35,7 @@ day = out[ti] if ti < len(out) else []
 if not day:
     lines.append("Сегодня пар нет")
 for l in day:
-    lines.append(l["s"] + "  " + l["subj"][:26] + "  " + l["room"])
+    lines.append(l["s"] + "  " + l["subj"] + "  " + l["room"])
 with open("widget.txt","w",encoding="utf-8") as f:
     f.write("<br>".join(lines))
 for i in range(5):
